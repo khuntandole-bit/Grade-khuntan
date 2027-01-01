@@ -11,6 +11,7 @@ window.ITW_SITE = {
   "headFont": "K2D",
   "bodyFont": "Sarabun",
   "layout": "glass",
+  "resultLayout": "soft",
   "logo": "assets/logo.png",
   "background": "",
   "bgPosMobile": "center bottom",
