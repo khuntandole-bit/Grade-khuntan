@@ -311,3 +311,46 @@ body.on-login .credit{margin:22px auto 18px;padding:8px 18px;border-radius:12px;
 [data-layout="plain"] body.on-login .login{background:var(--surface);box-shadow:0 8px 28px rgba(27,43,82,.10);border:1px solid var(--line)}
 [data-layout="plain"] body.on-login .credit{margin-top:28px!important;background:transparent;box-shadow:none;color:var(--muted)}
 .logo-slot{display:contents}
+
+/* ===== รูปแบบหน้าผลการเรียน (เลือกได้ในหน้าตั้งค่า) ===== */
+/* แถบสีหัวโปรไฟล์: ข้อมูลนักศึกษาอยู่ในแถบสีหลัก ตัวเลขและแถบความก้าวหน้าใช้สีหลัก */
+[data-result="hero"] .who{margin-top:18px;padding:24px 24px 22px;border:none;border-radius:18px;color:#fff;
+  background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 70%,#000));box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 30%,transparent)}
+[data-result="hero"] .who h1{color:#fff}
+[data-result="hero"] .who .meta{color:rgba(255,255,255,.82)}
+[data-result="hero"] .who .meta b{color:#fff}
+[data-result="hero"] .who .status{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.45)}
+[data-result="hero"] .stat .v,[data-result="hero"] .ruler-head .big{color:var(--brand)}
+[data-result="hero"] .creditbar i{background:var(--brand)}
+[data-result="hero"] .track .fill{background:repeating-linear-gradient(90deg,var(--brand) 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
+[data-result="hero"] .tab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+[data-result="hero"] details.sem[open]>summary h3{color:var(--brand)}
+/* การ์ดนุ่ม: พื้นสีอ่อนจากสีหลัก การ์ดไม่มีเส้นขอบ มุมโค้งมาก แถบความก้าวหน้าแบบเม็ดยา */
+[data-result="soft"] body:not(.on-login){background:color-mix(in srgb,var(--brand) 6%,var(--bg))}
+[data-result="soft"] .who{border-bottom:none;padding-bottom:6px}
+[data-result="soft"] .who h1{color:var(--brand)}
+[data-result="soft"] .stats{border:none;gap:12px;background:transparent;overflow:visible}
+[data-result="soft"] .stat{background:var(--surface);border:none!important;border-radius:20px;box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 12%,transparent)}
+[data-result="soft"] .stat .v,[data-result="soft"] .ruler-head .big{color:var(--brand)}
+[data-result="soft"] .creditbar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+[data-result="soft"] .creditbar i{background:var(--brand);border-radius:999px}
+[data-result="soft"] .ruler,[data-result="soft"] .card,[data-result="soft"] details.sem{border:none;border-radius:20px;box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 12%,transparent)}
+[data-result="soft"] .track .rail{height:18px;border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,var(--surface))}
+[data-result="soft"] .track .fill{height:18px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 75%,#fff),var(--brand))}
+[data-result="soft"] .tabs{border-bottom:none;gap:8px}
+[data-result="soft"] .tab{border-radius:999px;border-bottom:none;margin-bottom:0;background:var(--surface)}
+[data-result="soft"] .tab[aria-selected=true]{background:var(--brand);color:#fff}
+[data-result="soft"] .status{background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--brand)}
+@media (max-width:640px){
+  [data-result="soft"] .stats{grid-template-columns:1fr}
+  [data-result="hero"] .who{padding:20px 18px}
+}
+
+/* ข้อความรองบนแถบหัวสี ให้อ่านออก */
+.band .brand span{color:rgba(255,255,255,.82)}
+
+/* หน้าเข้าสู่ระบบผู้ดูแล */
+html.auth-locked main:not(#authGate){display:none!important}
+#authGate .auth-card{max-width:460px;margin:7vh auto 0;padding:26px 24px}
+#authGate .auth-card h1{font-size:26px;margin:0 0 4px}
+#authGate .auth-card .btn{width:100%}

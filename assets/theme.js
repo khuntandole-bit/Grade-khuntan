@@ -6,7 +6,7 @@
     loginTitle: "เข้าสู่ระบบ", loginSub: "ดูผลการเรียนรายวิชา เกรดเฉลี่ย และชั่วโมง กพช.",
     helpContact: "ติดต่อครูประจำกลุ่ม", ownerLine: "",
     brand: "#5B2C83", accent: "#B7791F", headFont: "K2D", bodyFont: "Sarabun",
-    layout: "card", logo: "assets/logo.png", background: "assets/login-bg.jpg",
+    layout: "card", resultLayout: "classic", logo: "assets/logo.png", background: "assets/login-bg.jpg",
     bgPosMobile: "center bottom", bgPosDesktop: "center 42%"
   };
   // ฟอนต์ภาษาไทยจาก Google Fonts ที่เลือกได้
@@ -19,6 +19,7 @@
     "Noto Serif Thai": "Noto+Serif+Thai:wght@400;600;700"
   };
   const LAYOUTS = { card: "การ์ดขาวบนภาพ", glass: "กระจกเต็มจอ", plain: "เรียบ ไม่มีภาพพื้นหลัง" };
+  const RESULTS = { classic: "คลาสสิก", hero: "แถบสีหัวโปรไฟล์", soft: "การ์ดนุ่ม" };
   const hex = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null;
   const safeText = v => String(v == null ? "" : v).slice(0, 200);
   const safePath = v => {   // รับเฉพาะไฟล์ในเว็บเอง หรือ data:image (ใช้ตอนดูตัวอย่าง)
@@ -38,6 +39,7 @@
       headFont: FONTS[c.headFont] ? c.headFont : DEFAULTS.headFont,
       bodyFont: FONTS[c.bodyFont] ? c.bodyFont : DEFAULTS.bodyFont,
       layout: LAYOUTS[c.layout] ? c.layout : DEFAULTS.layout,
+      resultLayout: RESULTS[c.resultLayout] ? c.resultLayout : DEFAULTS.resultLayout,
       logo: safePath(c.logo), background: safePath(c.background),
       bgPosMobile: safePos(c.bgPosMobile) || DEFAULTS.bgPosMobile, bgPosDesktop: safePos(c.bgPosDesktop) || DEFAULTS.bgPosDesktop
     };
@@ -56,6 +58,7 @@
     r.setProperty("--bgpos-m", c.bgPosMobile);
     r.setProperty("--bgpos-d", c.bgPosDesktop);
     document.documentElement.dataset.layout = c.layout;
+    document.documentElement.dataset.result = c.resultLayout;
     document.documentElement.dataset.hasBg = c.background ? "1" : "0";
     // ฟอนต์
     const fams = [...new Set([c.headFont, c.bodyFont, "Sarabun"])].map(f => "family=" + FONTS[f]).join("&");
@@ -104,6 +107,6 @@
       if (e.data.view === "login" && g.ITW_DEMO_LOGIN) g.ITW_DEMO_LOGIN();
     });
   }
-  g.ITW_THEME = { DEFAULTS, FONTS, LAYOUTS, normalize, apply, get: () => current };
+  g.ITW_THEME = { DEFAULTS, FONTS, LAYOUTS, RESULTS, normalize, apply, get: () => current };
   apply(g.ITW_SITE);
 })(window);

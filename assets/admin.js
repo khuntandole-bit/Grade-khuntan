@@ -3,14 +3,12 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const esc = ITW.esc;
-const LS = "itw-admin-gh";
 let parsed = null;     // { fileName, students }
 let built = null;      // { key, files, meta }
 
 /* ---------- การตั้งค่า GitHub ---------- */
 function loadSettings() {
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem(LS) || "null"); } catch {}
+  const s = ITW_AUTH.getGh();   // token ที่เข้ารหัสไว้ ถอดด้วยรหัสผ่านผู้ดูแลแล้ว
   if (s && s.token) {
     $("ghOwner").value = s.owner || ""; $("ghRepo").value = s.repo || "";
     $("ghBranch").value = s.branch || "main"; $("ghToken").value = s.token || "";
@@ -35,10 +33,7 @@ function showSaved(on) {
 function savedLog(t) { $("ghSavedLog").textContent = t; $("ghLog").textContent = t; }
 function settings() {
   const s = { owner: $("ghOwner").value.trim(), repo: $("ghRepo").value.trim(), branch: $("ghBranch").value.trim() || "main", token: $("ghToken").value.trim() };
-  try {
-    if ($("ghRemember").checked) localStorage.setItem(LS, JSON.stringify(s));
-    else localStorage.removeItem(LS);
-  } catch {}
+  if ($("ghRemember").checked && s.token) ITW_AUTH.setGh(s);
   return s;
 }
 
@@ -212,12 +207,11 @@ fin.addEventListener("change", () => { if (fin.files[0]) handleZip(fin.files[0])
 $("ghTest").addEventListener("click", testConn);
 $("ghChange").addEventListener("click", () => { showSaved(false); $("ghToken").value = ""; $("ghToken").focus(); });
 $("ghForget").addEventListener("click", () => {
-  try { localStorage.removeItem(LS); } catch {}
+  ITW_AUTH.clearGh();
   $("ghToken").value = ""; showSaved(false); $("ghLog").textContent = "ลบ token ออกจากเครื่องนี้แล้ว";
 });
 $("pushBtn").addEventListener("click", pushToGitHub);
 $("dlBtn").addEventListener("click", downloadData);
-loadSettings();
-refreshInfo();
+ITW_AUTH.whenReady(() => { loadSettings(); refreshInfo(); });
 $("appVer").textContent = "โปรแกรมเวอร์ชัน " + ITW.VERSION;
 })();

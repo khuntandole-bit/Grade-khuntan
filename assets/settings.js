@@ -3,7 +3,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const T = window.ITW_THEME;
-const LS = "itw-admin-gh";   // ใช้ token เดียวกับหน้าผู้ดูแล
 
 const BRANDS = [["ม่วง", "#5B2C83"], ["น้ำเงิน", "#1D4E89"], ["ฟ้า", "#0E6E9E"], ["เขียว", "#1F6B4A"], ["เขียวมะกอก", "#4D6B1F"],
   ["แดงเลือดหมู", "#8E1B2C"], ["ชมพู", "#B0306A"], ["ส้มอิฐ", "#C2410C"], ["น้ำตาล", "#7A4A22"], ["เทาเข้ม", "#334155"]];
@@ -43,7 +42,10 @@ function buildForm() {
   }
   $("layouts").innerHTML = Object.entries(T.LAYOUTS).map(([v, n]) =>
     `<button type="button" class="lay" data-v="${v}"><div class="mini"><b></b><i></i></div>${n}</button>`).join("");
-  $("layouts").querySelectorAll(".lay").forEach(b => b.onclick = () => { cfg.layout = b.dataset.v; fill(); update(); });
+  $("layouts").querySelectorAll(".lay").forEach(b => b.onclick = () => { cfg.layout = b.dataset.v; setView("login"); fill(); update(); });
+  $("results").innerHTML = Object.entries(T.RESULTS).map(([v, n]) =>
+    `<button type="button" class="lay res" data-v="${v}"><div class="mini"><b></b><i></i></div>${n}</button>`).join("");
+  $("results").querySelectorAll(".lay").forEach(b => b.onclick = () => { cfg.resultLayout = b.dataset.v; setView("student"); fill(); update(); });
   for (const id of TEXTS) $(id).oninput = () => { cfg[id] = $(id).value; update(); };
   for (const id of ["bgPosMobile", "bgPosDesktop"]) $(id).onchange = () => { cfg[id] = $(id).value; update(); };
 }
@@ -52,6 +54,7 @@ function fill() {
   mark($("brandSw"), cfg.brand); mark($("accentSw"), cfg.accent);
   $("headFont").value = cfg.headFont; $("bodyFont").value = cfg.bodyFont;
   $("layouts").querySelectorAll(".lay").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.layout));
+  $("results").querySelectorAll(".lay").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.resultLayout));
   $("bgPosMobile").value = cfg.bgPosMobile; $("bgPosDesktop").value = cfg.bgPosDesktop;
   const lg = logoUpload ? logoUpload.dataUrl : cfg.logo, bg = bgUpload ? bgUpload.dataUrl : cfg.background;
   $("logoThumb").style.backgroundImage = lg ? `url("${lg}")` : "none"; $("logoThumb").textContent = lg ? "" : "ไม่มี";
@@ -68,11 +71,11 @@ function update() {
   try { w.postMessage({ type: "itw-theme", cfg: previewCfg(), view }, location.origin); } catch {}
 }
 $("prev").addEventListener("load", update);
-document.querySelectorAll(".prev-tabs [data-view]").forEach(b => b.onclick = () => {
-  view = b.dataset.view;
-  document.querySelectorAll(".prev-tabs [data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  update();
-});
+function setView(v) {
+  view = v;
+  document.querySelectorAll(".prev-tabs [data-view]").forEach(x => x.setAttribute("aria-pressed", x.dataset.view === v));
+}
+document.querySelectorAll(".prev-tabs [data-view]").forEach(b => b.onclick = () => { setView(b.dataset.view); update(); });
 $("openFull").onclick = () => { const w = window.open("index.html?preview=1", "_blank"); if (w) w.addEventListener("load", () => w.postMessage({ type: "itw-theme", cfg: previewCfg(), view }, location.origin)); };
 
 /* ---------- รูปภาพ: ย่อขนาดก่อนอัปโหลด ---------- */
@@ -103,8 +106,7 @@ $("bgNone").onclick = () => { bgUpload = null; cfg.background = ""; fill(); upda
 
 /* ---------- GitHub ---------- */
 function ghSettings() {
-  let s = null; try { s = JSON.parse(localStorage.getItem(LS) || "null"); } catch {}
-  return s || {};
+  return ITW_AUTH.getGh() || {};   // ใช้ token เดียวกับหน้าผู้ดูแล (เข้ารหัสด้วยรหัสผ่านผู้ดูแล)
 }
 function guessRepo() {
   const m = /^([^.]+)\.github\.io$/i.exec(location.hostname);
@@ -170,7 +172,7 @@ async function save() {
     const nt = await gh(s, "/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
     const cm = await gh(s, "/git/commits", { method: "POST", body: JSON.stringify({ message: "ตั้งค่าหน้าตา: " + out.orgName, tree: nt.sha, parents: [ref.object.sha] }) });
     await gh(s, `/git/refs/heads/${encodeURIComponent(branch)}`, { method: "PATCH", body: JSON.stringify({ sha: cm.sha }) });
-    if (!ghSettings().token) { try { localStorage.setItem(LS, JSON.stringify({ owner: s.owner, repo: s.repo, branch, token: s.token })); } catch {} $("ghForm").hidden = true; initGh(); }
+    if (!ghSettings().token) { await ITW_AUTH.setGh({ owner: s.owner, repo: s.repo, branch, token: s.token }); $("ghForm").hidden = true; initGh(); }
     saved = out; cfg = Object.assign({}, out); logoUpload = bgUpload = null;
     log.textContent = "บันทึกเรียบร้อย หน้าเว็บจะเปลี่ยนภายในประมาณ 1–5 นาที (ถ้ายังเห็นแบบเดิม กด Ctrl + F5)";
   } catch (e) {
@@ -193,5 +195,26 @@ $("dlBtn").onclick = download;
 $("resetBtn").onclick = () => { cfg = Object.assign({}, saved); logoUpload = bgUpload = null; fill(); update(); $("saveLog").textContent = "คืนค่าเป็นแบบที่บันทึกไว้บนเว็บแล้ว"; };
 $("setForm").addEventListener("submit", e => e.preventDefault());
 
-buildForm(); fill(); initGh(); update();
+/* ---------- เปลี่ยนชื่อผู้ใช้/รหัสผ่านผู้ดูแล ---------- */
+$("pwBtn").onclick = async () => {
+  const log = $("pwLog"), u = $("newUser").value.trim(), p1 = $("newPass").value, p2 = $("newPass2").value, cur = $("curPass").value;
+  if (!cur) { log.textContent = "ใส่รหัสผ่านปัจจุบัน"; return; }
+  if (!u) { log.textContent = "ใส่ชื่อผู้ใช้"; return; }
+  if (p1.length < 8) { log.textContent = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
+  if (p1 !== p2) { log.textContent = "ยืนยันรหัสผ่านไม่ตรงกัน"; return; }
+  $("pwBtn").disabled = true; log.textContent = "กำลังตรวจสอบ…";
+  try {
+    if (!(await ITW_AUTH.checkPassword(ITW_AUTH.currentUser(), cur))) { log.textContent = "รหัสผ่านปัจจุบันไม่ถูกต้อง"; return; }
+    log.textContent = "กำลังบันทึก…";
+    await ITW_AUTH.changeCredentials(u, p1); $("curPass").value = $("newPass").value = $("newPass2").value = ""; log.textContent = "เปลี่ยนเรียบร้อย ครั้งต่อไปใช้ชื่อผู้ใช้และรหัสผ่านใหม่ (ทุกเครื่องที่เคยจำ token ไว้ต้องใส่ token ใหม่หนึ่งครั้ง)"; }
+  catch (e) { log.textContent = e.status ? ghError(e) : "เปลี่ยนไม่สำเร็จ: " + (e.message || e); }
+  finally { $("pwBtn").disabled = false; }
+};
+
+buildForm(); fill(); update();
+ITW_AUTH.whenReady(() => {
+  initGh();
+  $("newUser").value = ITW_AUTH.currentUser();
+  if (location.hash === "#account") setTimeout(() => { $("account").scrollIntoView({ block: "start" }); $("curPass").focus(); }, 50);
+});
 })();
