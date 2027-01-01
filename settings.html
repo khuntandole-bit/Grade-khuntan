@@ -9,9 +9,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=15">
 <script>document.write('<script src="assets/site-config.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/theme.js?v=12"></script>
+<script src="assets/theme.js?v=15"></script>
+<script>document.write('<script src="assets/admin-auth.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="assets/auth.js?v=15"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 .set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
@@ -37,6 +39,13 @@
 .lay[data-v="plain"] .mini{background:var(--bg)}
 .lay[data-v="plain"] .mini b{background:var(--brand)}
 .lay[data-v="plain"] .mini i{box-shadow:0 0 0 1px var(--line)}
+.res .mini{background:var(--bg)}
+.res .mini b{left:10%;right:10%;top:10%;height:24%;border-radius:4px;background:transparent;border-bottom:2px solid var(--line)}
+.res .mini i{left:10%;right:10%;top:42%;bottom:10%;border-radius:4px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.res[data-v="hero"] .mini b{background:var(--brand);border:none}
+.res[data-v="soft"] .mini{background:color-mix(in srgb,var(--brand) 10%,#fff)}
+.res[data-v="soft"] .mini b{border:none}
+.res[data-v="soft"] .mini i{box-shadow:0 3px 8px color-mix(in srgb,var(--brand) 25%,transparent);border-radius:8px}
 .imgrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .thumb{width:72px;height:72px;border-radius:10px;border:1px solid var(--line);background:var(--bg) center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--muted);font-size:12px}
 .thumb.logo{background-size:contain;border-radius:50%}
@@ -103,6 +112,11 @@
       </div>
 
       <div class="card">
+        <h2>รูปแบบหน้าผลการเรียน</h2>
+        <div class="layouts" id="results"></div>
+      </div>
+
+      <div class="card">
         <h2>โลโก้และภาพพื้นหลัง</h2>
         <label>โลโก้ <span class="hint">PNG พื้นใส ทรงกลมหรือสี่เหลี่ยมจัตุรัส</span></label>
         <div class="imgrow">
@@ -139,6 +153,20 @@
         </div>
       </div>
 
+      <div class="card" id="account">
+        <h2>เปลี่ยนรหัสผ่านผู้ดูแล</h2>
+        <p class="hint" style="margin:4px 0 0">ใช้เข้าหน้าผู้ดูแลและหน้าตั้งค่า เปลี่ยนแล้วบันทึกขึ้นเว็บทันที</p>
+        <label for="curPass">รหัสผ่านปัจจุบัน</label><input type="password" id="curPass" autocomplete="current-password">
+        <label for="newUser">ชื่อผู้ใช้ (อีเมล) <span class="hint">เปลี่ยนได้ ถ้าไม่เปลี่ยนให้คงไว้</span></label><input type="text" id="newUser" autocomplete="username">
+        <div class="row">
+          <div><label for="newPass">รหัสผ่านใหม่</label><input type="password" id="newPass" autocomplete="new-password"></div>
+          <div><label for="newPass2">ยืนยันรหัสผ่านใหม่</label><input type="password" id="newPass2" autocomplete="new-password"></div>
+        </div>
+        <div class="btnrow"><button class="btn ghost" type="button" id="pwBtn">บันทึกรหัสผ่านใหม่</button></div>
+        <div class="log" id="pwLog"></div>
+        <p class="hint" style="margin:10px 0 0">ลืมรหัสผ่าน: เข้า GitHub แล้วลบไฟล์ <b>assets/admin-auth.js</b> ใน repository เมื่อเปิดหน้าผู้ดูแลครั้งถัดไป ระบบจะให้ตั้งบัญชีใหม่ (ต้องใช้ token)</p>
+      </div>
+
       <div class="savebar">
         <div class="btnrow" style="margin-top:0">
           <button class="btn" type="button" id="saveBtn">บันทึกขึ้นเว็บ</button>
@@ -163,6 +191,6 @@
 <footer class="credit">
   <div class="owner-line" data-site="ownerLine" hidden></div>
 </footer>
-<script src="assets/settings.js?v=12"></script>
+<script src="assets/settings.js?v=15"></script>
 </body>
 </html>
