@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th" data-page="settings">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5B2C83">
+<title>ตั้งค่าหน้าตา</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=12">
+<script>document.write('<script src="assets/site-config.js?t=' + Date.now() + '"><\/script>');</script>
+<script src="assets/theme.js?v=12"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+.set-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+.set-form .card{margin-bottom:14px}
+.set-form h2{font-size:18px;margin-bottom:4px}
+.set-form label{margin:12px 0 5px}
+.set-form input[type=text]{font-size:16px;padding:10px 12px}
+.set-form select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sw[aria-pressed="true"]{border-color:var(--text)}
+.sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.swatches input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.layouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lay{border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);cursor:pointer;text-align:center;font:600 14px var(--bfont);color:var(--text)}
+.lay[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.lay .mini{height:74px;border-radius:8px;margin-bottom:6px;position:relative;overflow:hidden;background:#cfe6f3}
+.lay .mini i{position:absolute;left:22%;right:22%;top:30%;bottom:12%;border-radius:6px;background:#fff}
+.lay .mini b{position:absolute;left:0;right:0;top:0;height:16%;background:#fff}
+.lay[data-v="glass"] .mini{background:linear-gradient(180deg,var(--brand),#cfe6f3 70%)}
+.lay[data-v="glass"] .mini b{background:transparent}
+.lay[data-v="glass"] .mini i{background:rgba(255,255,255,.75)}
+.lay[data-v="plain"] .mini{background:var(--bg)}
+.lay[data-v="plain"] .mini b{background:var(--brand)}
+.lay[data-v="plain"] .mini i{box-shadow:0 0 0 1px var(--line)}
+.imgrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.thumb{width:72px;height:72px;border-radius:10px;border:1px solid var(--line);background:var(--bg) center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.thumb.logo{background-size:contain;border-radius:50%}
+.prev-wrap{position:sticky;top:12px}
+.prev-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.prev-tabs button{flex:1;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 14px var(--bfont);cursor:pointer}
+.prev-tabs button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand)}
+.phone{width:100%;max-width:390px;height:720px;margin:0 auto;border:10px solid #1d1d1f;border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.2)}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.savebar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 0;margin-top:6px;z-index:2}
+@media (max-width:900px){ .set-grid{grid-template-columns:minmax(0,1fr)} .prev-wrap{position:static} .phone{height:640px} }
+@media (max-width:480px){ .layouts{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><div><b>ตั้งค่าหน้าตา</b><span data-site="orgName"></span></div></div>
+    <div id="bandActions"><a class="btn ghost" href="admin.html">ผู้ดูแลระบบ</a> <a class="btn ghost" href="./">หน้านักศึกษา</a></div>
+  </div>
+</header>
+
+<main class="wrap admin" style="max-width:1200px">
+  <h1>ตั้งค่าหน้าตาของ สกร.</h1>
+  <p class="lead">เปลี่ยนชื่อ สี ฟอนต์ โลโก้ ภาพพื้นหลัง และรูปแบบหน้าเข้าสู่ระบบ ดูผลได้ทันทีในตัวอย่างด้านขวา แล้วกดบันทึก</p>
+
+  <div class="set-grid">
+    <form class="set-form" id="setForm" autocomplete="off">
+      <div class="card">
+        <h2>ชื่อและข้อความ</h2>
+        <label for="orgName">ชื่อ สกร.</label>
+        <input type="text" id="orgName" maxlength="120" placeholder="เช่น ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอเมือง">
+        <label for="systemName">ชื่อระบบ</label>
+        <input type="text" id="systemName" maxlength="60">
+        <div class="row">
+          <div><label for="loginTitle">หัวข้อหน้าเข้าสู่ระบบ</label><input type="text" id="loginTitle" maxlength="40"></div>
+          <div><label for="helpContact">ช่องทางติดต่อเมื่อเข้าไม่ได้</label><input type="text" id="helpContact" maxlength="80" placeholder="เช่น ติดต่อครูประจำกลุ่ม หรือ โทร 053-xxx-xxx"></div>
+        </div>
+        <label for="loginSub">คำอธิบายใต้หัวข้อ</label>
+        <input type="text" id="loginSub" maxlength="120">
+        <label for="ownerLine">บรรทัดผู้ดูแลระบบ (ท้ายหน้า ไม่ใส่ก็ได้)</label>
+        <input type="text" id="ownerLine" maxlength="120" placeholder="เช่น ดูแลระบบโดย งานทะเบียน สกร.ระดับอำเภอ...">
+      </div>
+
+      <div class="card">
+        <h2>สี</h2>
+        <label>สีหลัก</label>
+        <div class="swatches" id="brandSw"></div>
+        <label>สีเส้นตกแต่ง</label>
+        <div class="swatches" id="accentSw"></div>
+      </div>
+
+      <div class="card">
+        <h2>ฟอนต์</h2>
+        <div class="row">
+          <div><label for="headFont">ฟอนต์หัวข้อ</label><select id="headFont"></select></div>
+          <div><label for="bodyFont">ฟอนต์เนื้อหา</label><select id="bodyFont"></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>รูปแบบหน้าเข้าสู่ระบบ</h2>
+        <div class="layouts" id="layouts"></div>
+      </div>
+
+      <div class="card">
+        <h2>โลโก้และภาพพื้นหลัง</h2>
+        <label>โลโก้ <span class="hint">PNG พื้นใส ทรงกลมหรือสี่เหลี่ยมจัตุรัส</span></label>
+        <div class="imgrow">
+          <div class="thumb logo" id="logoThumb"></div>
+          <button class="btn ghost" type="button" id="logoPick">เลือกรูปโลโก้</button>
+          <button class="btn ghost" type="button" id="logoNone">ไม่ใช้โลโก้</button>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" class="hidden">
+        </div>
+        <label>ภาพพื้นหลังหน้าเข้าสู่ระบบ <span class="hint">ภาพแนวตั้งจะดูดีบนมือถือ</span></label>
+        <div class="imgrow">
+          <div class="thumb" id="bgThumb"></div>
+          <button class="btn ghost" type="button" id="bgPick">เลือกภาพ</button>
+          <button class="btn ghost" type="button" id="bgNone">ไม่ใช้ภาพ</button>
+          <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" class="hidden">
+        </div>
+        <div class="row">
+          <div><label for="bgPosMobile">ตำแหน่งภาพบนมือถือ</label>
+            <select id="bgPosMobile"><option value="center top">ด้านบนของภาพ</option><option value="center center">กลางภาพ</option><option value="center bottom">ด้านล่างของภาพ</option></select></div>
+          <div><label for="bgPosDesktop">ตำแหน่งภาพบนคอมพิวเตอร์</label>
+            <select id="bgPosDesktop"><option value="center top">ด้านบนของภาพ</option><option value="center 42%">ค่อนไปทางกลาง</option><option value="center center">กลางภาพ</option><option value="center bottom">ด้านล่างของภาพ</option></select></div>
+        </div>
+      </div>
+
+      <div class="card" id="ghCard">
+        <h2>บันทึกขึ้นเว็บ (GitHub)</h2>
+        <div class="log" id="ghState">กำลังตรวจสอบ…</div>
+        <div id="ghForm" hidden>
+          <div class="row">
+            <div><label for="ghOwner">ชื่อบัญชี (owner)</label><input id="ghOwner" type="text"></div>
+            <div><label for="ghRepo">ชื่อ repository</label><input id="ghRepo" type="text"></div>
+          </div>
+          <label for="ghToken">Personal access token <span class="hint">ใช้ token เดียวกับหน้าผู้ดูแล ใส่ครั้งเดียว เครื่องนี้จะจำไว้</span></label>
+          <input id="ghToken" type="password" placeholder="github_pat_…">
+        </div>
+      </div>
+
+      <div class="savebar">
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn" type="button" id="saveBtn">บันทึกขึ้นเว็บ</button>
+          <button class="btn ghost" type="button" id="dlBtn">ดาวน์โหลดไฟล์ตั้งค่า</button>
+          <button class="btn ghost" type="button" id="resetBtn">คืนค่าที่บันทึกไว้</button>
+        </div>
+        <div class="log" id="saveLog"></div>
+      </div>
+    </form>
+
+    <aside class="prev-wrap" aria-label="ตัวอย่าง">
+      <div class="prev-tabs">
+        <button type="button" data-view="login" aria-pressed="true">หน้าเข้าสู่ระบบ</button>
+        <button type="button" data-view="student" aria-pressed="false">หน้าผลการเรียน</button>
+        <button type="button" id="openFull">เปิดเต็มจอ</button>
+      </div>
+      <div class="phone"><iframe id="prev" src="index.html?preview=1" title="ตัวอย่างหน้าเว็บ"></iframe></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="credit">
+  <div class="owner-line" data-site="ownerLine" hidden></div>
+</footer>
+<script src="assets/settings.js?v=12"></script>
+</body>
+</html>
